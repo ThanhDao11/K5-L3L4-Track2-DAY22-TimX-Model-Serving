@@ -14,9 +14,11 @@ from pathlib import Path
 def find(binary: str) -> str:
     """Find a llama.cpp binary: $LLAMA_BIN_DIR first, then PATH."""
     d = os.environ.get("LLAMA_BIN_DIR")
-    if d and (Path(d) / binary).exists():
-        return str(Path(d) / binary)
-    p = (shutil.which(binary, path=d) if d else None) or shutil.which(binary)
+    if d:
+        p = shutil.which(binary, path=d)  # shutil.which adds .exe on Windows; a plain exists() check does not
+        if p:
+            return p
+    p = shutil.which(binary)
     if not p:
         raise SystemExit(
             f"Không tìm thấy {binary}. Cài llama.cpp (macOS: brew install llama.cpp; Linux/Windows: bản build sẵn "
