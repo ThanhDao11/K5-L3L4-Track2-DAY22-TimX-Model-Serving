@@ -12,7 +12,7 @@ Mọi số copy **nguyên văn** từ `results/quant.json` và `results/sweep.js
 | Bản quant khuyến nghị | [tên file] | `results/quant.json` |
 | Số slot (-np) | [điền] | `results/sweep.json` |
 | Knee dưới SLO (req/s) | [điền] | `results/sweep.json` → `curves[].knee_rate` |
-| SLO đã ghi trước khi đo | TTFT p95 ≤ [điền] s · ITL ≤ [điền] ms | |
+| SLO đã ghi trước khi đo | TTFT p95 ≤ 2 s · ITL ≤ 100 ms | |
 
 ## 3 · Quant ladder và gate
 
@@ -35,7 +35,9 @@ Bản trượt gate trượt ở cửa nào: [cửa 1 KLD / top-1, cửa 3 VN].
 
 Tải open-loop Poisson, [n] request mỗi mức, cùng một chuỗi đến (cùng seed) cho mọi mức, đã warm-up mọi slot. `-c = 4096 × -np`, `--n-predict 32`, `ignore_eos`. Bản quant: [tên file].
 
-Dự đoán trước khi đo (ghi lúc 11:00–11:10): `-np` [điền] cho knee cao nhất.
+SLO đã chốt trước khi đo (08/12/2026, 20:48 UTC+7): **TTFT p95 ≤ 2 s**, **ITL ≤ 100 ms** (mặc định của `steps/4_sweep.py`, khớp trải nghiệm chat tương tác của Trợ lý Vận hành: chữ đầu dưới 2 giây và tốc độ sinh chữ ≥ 10 token/s).
+
+Dự đoán trước khi đo (ghi lúc 08/12/2026, 20:48 UTC+7): **`-np 4`** cho knee cao nhất trong dải `-np 1 / 2 / 4`. Lý do: với `Qwen3-1.7B` (~1.03–1.71 GiB weights) chạy trên GPU rời RTX 5060 8 GB VRAM (CUDA), KV cache f16 của `-np 4` (`-c 16384`, ~1.79 GiB) vẫn nằm gọn trong VRAM; ghép batch 4 slot giúp tận dụng chung một lần đọc weights ở pha decode mà vẫn giữ ITL thấp hơn nhiều so với ngưỡng 100 ms, nên giảm thời gian chờ hàng đợi và đẩy knee lên cao hơn `-np 1` và `-np 2`.
 
 | -np | rate (req/s) → TTFT p95 (s) | Knee (req/s) | ITL p50 tại knee (ms) | Goodput max (req/s) |
 |---|---|---|---|---|
