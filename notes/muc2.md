@@ -1,10 +1,14 @@
 # Mục 2 · Thứ tự prompt (Người 2 → Người 3)
 
-Máy đo: [chip, RAM, GPU] · llama.cpp [bXXXXX] · Model: [tên file .gguf] · `-np 1`, `-c 8192`, `--n-predict 8`
-Lệnh: `python steps/2_prompt_order.py --model models/[...]-Q4_K_M.gguf` (20 lượt, chưa tính lượt warm-up)
+Máy đo: Intel Core i5-1245U (10 nhân, 12 luồng), RAM 16 GB, Intel UHD Graphics; dùng backend CPU. Engine: llama.cpp b12977, commit `1579b0254` (1.1.1-dev), Windows x86_64; Python 3.13.17. Model: `Qwen3-1.7B-Q4_K_M.gguf`, tier `8gb` đã được xác nhận.
+Thiết lập: `-np 1`, `-c 8192`, `--n-predict 8`, temperature 0, `cache_prompt=true`, slot 0.
+Lệnh: `python steps/2_prompt_order.py --model models/Qwen3-1.7B-Q4_K_M.gguf --turns 20 --variants A:0 B:0 B:256` (20 lượt mỗi biến thể, chưa tính một lượt warm-up riêng).
 
-**Dự đoán trước khi đo** (chép đúng câu cả nhóm đã ghi lúc 11:00–11:10):
-[điền]
+**Dự đoán trước lượt đo chính**, ghi ngày 08/12/2026, 17:24:33 (UTC+7):
+
+A có TTFT trung vị thấp hơn B vì khối system + tools cố định nằm ở đầu và có thể dùng lại prefix cache. B đặt giờ thay đổi lên trước khối cố định nên phải tính lại phần lớn prompt. B với `--cache-reuse 256` dự kiến không khôi phục được lợi ích cache như A.
+
+Dự đoán được ghi sau khi đọc hướng dẫn của repo, trước lượt đo chính; không phải dự đoán mù. Chưa có dự đoán của nhóm được điền trong REPORT tại thời điểm kiểm tra. Người 3 giữ quyền ráp `submission/REPORT.md`; note này lưu lại dự đoán và thời điểm ghi thực tế.
 
 **Kết quả** (copy nguyên văn từ `results/prompt_order.json`: `runs[].ttft_median_s` × 1000, `prompt_n_median`, `cache_n_median`)
 
