@@ -37,14 +37,24 @@ Tải open-loop Poisson, [n] request mỗi mức, cùng một chuỗi đến (c�
 
 Dự đoán trước khi đo (ghi lúc 11:00–11:10): `-np` [điền] cho knee cao nhất.
 
-| -np | rate (req/s) → TTFT p95 (s) | Knee (req/s) | ITL p50 (ms) | Goodput max (req/s) |
+| -np | rate (req/s) → TTFT p95 (s) | Knee (req/s) | ITL p50 tại knee (ms) | Goodput max (req/s) |
 |---|---|---|---|---|
 | 1 | [r1: …, r2: …, r3: …, r4: …] | | | |
 | 2 | | | | |
 | 4 | | | | |
 
-Knee = rate cao nhất còn dưới SLO mà hàng chờ không dài ra (vòng rỗng trên hình thì không tính).
+Knee = rate cao nhất còn dưới TTFT SLO trong dãy rate đạt liên tục từ thấp lên cao, không lỗi và hàng chờ không dài ra; kiểm tra `points[].stable` trong JSON. ITL cần đối chiếu riêng với SLO đã chốt.
 Giá của việc thêm slot: ITL p50 tăng từ [điền] lên [điền] ms; goodput [có / không] tăng.
 So với dự đoán: [đúng / sai, vì sao]. Điểm răng cưa nếu có: [ghi rõ, do 20 request ít].
 
 ![Knee](../results/sweep.svg)
+
+### Ghi chú bàn giao cách đọc số (Người 2 chuẩn bị)
+
+- Chọn từng `curves[]` theo `np`, lấy `knee_rate`; để điền ITL tại knee, chọn đúng `points[]` có `rate == knee_rate`, lấy `itl_p50_s × 1000`. Nếu `knee_rate` là `null`, ghi "không có knee đạt TTFT SLO", không tự điền một rate thay thế.
+- `servekit/load.py:knee()` duyệt rate tăng dần và dừng ở điểm trượt đầu tiên: TTFT p95 thiếu/vượt SLO, có lỗi, hoặc `stable == false`. Điểm vượt qua ở rate cao hơn sau đó không được tính lại là knee. Với SVG do `steps/4_sweep.py` hiện tại tạo, vòng rỗng lớn đánh dấu **knee**, không biểu thị điểm không ổn định; dùng trường `stable` để kiểm tra hàng chờ.
+- Hàm knee **chưa xét ITL**. Khi khuyến nghị, đối chiếu riêng ITL với `sweep.json.slo.itl_s` và nói rõ dùng p50 hay p95; không suy rằng có `knee_rate` là tự động đạt cả hai SLO.
+- Bảng console cuối `steps/4_sweep.py` in ITL ở **tải nhẹ**; không chép số đó vào cột ITL tại knee. `Goodput max` là cực đại trên các rate, có thể khác goodput tại knee; nếu nêu goodput tại knee trong khuyến nghị thì lấy `goodput_rps` ở đúng điểm knee.
+- `itl_p50_s` và `itl_p95_s` là percentile của **ITL trung bình từng request thành công**. `goodput_rps` đếm request đạt TTFT và ITL trung bình theo SLO, chia tổng thời gian đo. Khi so giá của việc thêm slot, ghi rõ so tại knee từng đường hay tại cùng một rate.
+
+Hiện chưa có kết quả Task 3–4 trong `results/`; phần này chỉ chuẩn bị khung và cách đọc, các số do Người 1 điền từ phép đo trên máy Người 1.
