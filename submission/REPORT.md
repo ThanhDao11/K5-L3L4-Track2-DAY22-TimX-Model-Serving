@@ -73,7 +73,7 @@ Tốc độ đo bằng `llama-bench` pp512 / tg128, lặp 5 lần, trên RTX 506
 | Qwen3-1.7B-Q4_K_M.gguf | 1.03 | 269.1 ± 2.7 | 13753 | 0.0194 | 90.5 | 21/30 (70.0 %) | qua |
 | Qwen3-1.7B-Q8_0.gguf | 1.71 | 186.6 ± 3.9 | 14415 | 0.0018 | 96.7 | 22/30 (73.3 %) | qua |
 
-Quant tăng tốc decode: tg tăng từ 186.6 lên 269.1 t/s (+44 %), vì decode bị giới hạn bởi băng thông bộ nhớ và Q4_K_M đọc ít byte trọng số hơn. Prefill không nhanh hơn: Q4_K_M còn chậm hơn Q8_0 khoảng 5 % (13753 so với 14415 t/s), vì prefill bị giới hạn bởi tính toán và Q4_K_M tốn thêm bước giải nén.
+Quant tăng tốc decode: tg tăng từ 186.6 lên 269.1 t/s (+44 %), vì decode bị giới hạn bởi băng thông bộ nhớ và Q4_K_M đọc ít byte trọng số hơn. Prefill không nhanh hơn: Q4_K_M 13753 ± 590 t/s so với Q8_0 14415 ± 494 t/s, chênh khoảng 5 % nhưng nằm trong mức dao động giữa các lần lặp, nên coi như ngang nhau. Prefill bị giới hạn bởi tính toán, không bởi số byte trọng số phải đọc, nên quant nhỏ hơn không giúp.
 Không bản nào trượt gate. Cái giá của Q4_K_M: KLD gấp ~10 lần Q8_0, top-1 thấp hơn 6.2 điểm, tiếng Việt tụt 1 câu.
 
 ![Quant ladder](../results/quant.svg)
@@ -108,3 +108,4 @@ Lần chạy 1 (-np 1: knee 7.365, -np 4: knee 2.946) dùng rate tự chọn và
 - 30 task tiếng Việt: chênh 1 câu là 3.33 điểm %, nên điểm tiếng Việt có sai số lớn.
 - Task 2: mỗi biến thể một chuỗi 20 lượt theo thứ tự cố định A → B · reuse 0 → B · reuse 256, chưa đảo thứ tự.
 - Task 4: một lần chạy cho mỗi cấu hình, 40 request/mức. Knee của -np 1 (7.0) lạc quan vì năng lực bền vững chỉ ~5.7 req/s. -np 2 có hiện tượng chập chờn chưa giải thích (mục 4).
+- Q4_K_M qua cửa 1 với biên mỏng: same-top 90.49 % so với ngưỡng 90 %. Tập KLD lớn hơn hoặc model khác có thể làm Q4_K_M trượt; trước khi ship thật cần đo lại với nhiều chunk hơn và chạy cửa 2 (context dài).
