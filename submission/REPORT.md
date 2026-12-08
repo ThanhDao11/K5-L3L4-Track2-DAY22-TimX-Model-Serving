@@ -3,6 +3,9 @@
 Nhóm: TimX · Máy đo Task 1: Intel Core i5-1135G7, RAM 16 GB (Windows nhận 15,73 GiB), Intel Iris Xe Graphics (chạy bản CPU) · Engine + phiên bản Task 1: llama.cpp b12977
 Model Task 1: Qwen3-1.7B-Q4_K_M (tier 8 GB) · Ngày đo Task 1: 08/12/2026
 
+Máy đo Task 2: Intel Core i5-1245U (10 nhân, 12 luồng), RAM 16 GB, Intel UHD Graphics (chạy bản CPU), Windows 11 x86_64 · Engine + phiên bản Task 2: llama.cpp b12977 (commit `1579b0254`)
+Model Task 2: Qwen3-1.7B-Q4_K_M (tier 8 GB) · Ngày đo Task 2: 08/12/2026
+
 ## Khuyến nghị
 
 [điền 2–3 câu: dùng engine nào, bản quant nào, mấy slot (-np); throughput hoặc goodput tại knee dưới SLO; bản đó qua gate hay không.]
